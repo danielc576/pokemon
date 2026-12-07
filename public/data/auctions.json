@@ -1,0 +1,406 @@
+{
+  "updated": "2026-12-07",
+  "note": "Hand-curated. Only sales stated by the linked sources are included; marketing-blog claims without a primary or reputable report are excluded. Add new records here (see README).",
+  "records": [
+    {
+      "id": "pikachu-illustrator-psa10-2026",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 10",
+      "priceUsd": 16492000,
+      "date": "2026-02-16",
+      "venue": "Goldin",
+      "seller": "Logan Paul",
+      "buyer": "AJ Scaramucci",
+      "category": "illustrator",
+      "note": "Reported as the most expensive trading card ever sold at auction. Price includes the buyer's premium.",
+      "sources": [
+        {
+          "label": "BBC News",
+          "url": "https://www.bbc.com/news/articles/cp32jgkqx0lo"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "pikachu-illustrator-psa10-2021",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 10",
+      "priceUsd": 5275000,
+      "date": "2021-07-22",
+      "venue": "Private sale",
+      "seller": "Marwan Dubsy",
+      "buyer": "Logan Paul",
+      "category": "illustrator",
+      "note": "Paid as $4 million in cash plus a PSA 9 Pikachu Illustrator valued at $1.275 million. The same copy resold for $16.49M in 2026.",
+      "sources": [
+        {
+          "label": "Guinness World Records",
+          "url": "https://www.guinnessworldrecords.com/news/2022/4/logan-paul-owns-5-275-million-pokemon-card-after-record-breaking-trade-697189"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "charizard-japanese-base-psa10-2026",
+      "card": "Charizard",
+      "set": "Japanese Base Set (no rarity symbol)",
+      "year": 1996,
+      "language": "Japanese",
+      "grade": "PSA 10",
+      "priceUsd": 1700000,
+      "date": "2026-03-03",
+      "venue": "Not disclosed",
+      "category": "charizard",
+      "note": "Reported as a new all-time record for Charizard.",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/world-record-charizard-headlines-top-pokemon-card-sales-of-march-2026"
+        }
+      ],
+      "group": "charizard-japanese-base",
+      "tcgdexId": "base1-4",
+      "standIn": true,
+      "image": "https://assets.tcgdex.net/en/base/base1/4/high.webp"
+    },
+    {
+      "id": "pikachu-illustrator-psa9-2026",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 9",
+      "priceUsd": 1406250,
+      "date": "2026-03",
+      "venue": "Heritage Auctions",
+      "category": "illustrator",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/world-record-charizard-headlines-top-pokemon-card-sales-of-march-2026"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "pikachu-illustrator-psa9-2021",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 9",
+      "priceUsd": 1275000,
+      "date": "2021-06",
+      "venue": "Private sale",
+      "seller": "Matt Allen",
+      "buyer": "Logan Paul",
+      "category": "illustrator",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "charizard-1st-edition-shadowless-psa10-2026",
+      "card": "Charizard",
+      "set": "Base Set 1st Edition Shadowless #4",
+      "year": 1999,
+      "language": "English",
+      "grade": "PSA 10",
+      "priceUsd": 1000952.84,
+      "date": "2026-09-09",
+      "venue": "eBay",
+      "category": "charizard",
+      "image": "https://assets.tcgdex.net/en/base/base1/4/high.webp",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/another-1-million-charizard-leads-biggest-tcg-sales"
+        }
+      ],
+      "group": "charizard-base-1st-edition",
+      "tcgdexId": "base1-4",
+      "rawVariant": "1st-edition-holofoil"
+    },
+    {
+      "id": "no1-trainer-pikachu-psa8-2026",
+      "card": "No. 1 Trainer Pikachu",
+      "set": "1st Official Tournament trophy card",
+      "year": 1997,
+      "grade": "PSA 8",
+      "priceUsd": 982100,
+      "date": "2026-03",
+      "venue": "Goldin",
+      "category": "trophy",
+      "note": "Reported as the most ever paid for this card.",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/world-record-charizard-headlines-top-pokemon-card-sales-of-march-2026"
+        }
+      ],
+      "group": "no1-trainer"
+    },
+    {
+      "id": "pikachu-illustrator-psa7-2022",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 7",
+      "priceUsd": 900000,
+      "date": "2022-02-23",
+      "venue": "Goldin",
+      "category": "illustrator",
+      "sources": [
+        {
+          "label": "Dicebreaker",
+          "url": "https://www.dicebreaker.com/games/pokemon-trading-card-game/news/pikachu-illustrator-most-expensive-pokemon-card-price-record"
+        },
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "pikachu-illustrator-psa85-2026",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "PSA 8.5",
+      "priceUsd": 727120,
+      "date": "2026-03",
+      "venue": "Goldin",
+      "category": "illustrator",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/world-record-charizard-headlines-top-pokemon-card-sales-of-march-2026"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "pikachu-illustrator-cgc95-2022",
+      "card": "Pikachu Illustrator",
+      "set": "CoroCoro Comic illustration contest promo",
+      "year": 1998,
+      "language": "Japanese",
+      "grade": "CGC 9.5",
+      "priceUsd": 672000,
+      "date": "2022-10-29",
+      "venue": "Goldin",
+      "seller": "Blake Martinez",
+      "category": "illustrator",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "pikachu-illustrator"
+    },
+    {
+      "id": "charizard-topsun-psa10-2021",
+      "card": "Charizard (Topsun, blue back)",
+      "set": "Topsun chewing gum promo",
+      "year": 1997,
+      "grade": "PSA 10",
+      "priceUsd": 493230,
+      "date": "2021-01",
+      "venue": "Goldin",
+      "category": "charizard",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "charizard-topsun"
+    },
+    {
+      "id": "no2-trainer-pikachu-silver-psa10-2023",
+      "card": "No. 2 Trainer Pikachu (silver)",
+      "set": "1997–98 Lizardon tournament trophy card",
+      "year": 1997,
+      "grade": "PSA 10",
+      "priceUsd": 444000,
+      "date": "2023-09",
+      "venue": "Goldin",
+      "category": "trophy",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "no2-trainer"
+    },
+    {
+      "id": "charizard-1st-edition-psa10-2022",
+      "card": "Charizard",
+      "set": "Base Set 1st Edition Shadowless #4",
+      "year": 1999,
+      "language": "English",
+      "grade": "PSA 10",
+      "priceUsd": 420000,
+      "date": "2022-03",
+      "venue": "PWCC Marketplace",
+      "category": "charizard",
+      "image": "https://assets.tcgdex.net/en/base/base1/4/high.webp",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "charizard-base-1st-edition",
+      "tcgdexId": "base1-4",
+      "rawVariant": "1st-edition-holofoil"
+    },
+    {
+      "id": "charizard-1st-edition-sgc10-2020",
+      "card": "Charizard",
+      "set": "Base Set 1st Edition Shadowless #4",
+      "year": 1999,
+      "language": "English",
+      "grade": "SGC 10",
+      "priceUsd": 369000,
+      "date": "2020-12-12",
+      "venue": "Goldin",
+      "category": "charizard",
+      "image": "https://assets.tcgdex.net/en/base/base1/4/high.webp",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "charizard-base-1st-edition",
+      "tcgdexId": "base1-4",
+      "rawVariant": "1st-edition-holofoil"
+    },
+    {
+      "id": "lugia-call-of-legends-psa10-2026",
+      "card": "Lugia",
+      "set": "Call of Legends #15 (holo)",
+      "year": 2011,
+      "language": "English",
+      "grade": "PSA 10",
+      "priceUsd": 367220,
+      "date": "2026-09",
+      "venue": "Goldin",
+      "category": "other",
+      "image": "https://assets.tcgdex.net/en/col/col1/15/high.webp",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/another-1-million-charizard-leads-biggest-tcg-sales"
+        }
+      ],
+      "group": "lugia-call-of-legends",
+      "tcgdexId": "col1-15",
+      "rawVariant": "holofoil"
+    },
+    {
+      "id": "blastoise-galaxy-star-cgc85-2021",
+      "card": "Blastoise (commissioned presentation, galaxy star holo)",
+      "set": "Wizards of the Coast test print",
+      "year": 1998,
+      "grade": "CGC 8.5",
+      "priceUsd": 360000,
+      "date": "2021-01",
+      "venue": "Heritage Auctions",
+      "category": "trophy",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "blastoise-galaxy-star",
+      "tcgdexId": "base1-2",
+      "standIn": true,
+      "image": "https://assets.tcgdex.net/en/base/base1/2/high.webp"
+    },
+    {
+      "id": "charizard-japanese-base-arita-psa10-2022",
+      "card": "Charizard (signed by Mitsuhiro Arita)",
+      "set": "Japanese Base Set, 1st Edition",
+      "year": 1996,
+      "language": "Japanese",
+      "grade": "PSA 10",
+      "priceUsd": 324000,
+      "date": "2022-04-16",
+      "venue": "PWCC Marketplace",
+      "category": "charizard",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "charizard-japanese-base",
+      "tcgdexId": "base1-4",
+      "standIn": true,
+      "image": "https://assets.tcgdex.net/en/base/base1/4/high.webp"
+    },
+    {
+      "id": "no3-trainer-pikachu-bronze-psa8-2023",
+      "card": "No. 3 Trainer Pikachu (bronze)",
+      "set": "1st Official Tournament trophy card",
+      "year": 1997,
+      "grade": "PSA 8",
+      "priceUsd": 300000,
+      "date": "2023-04",
+      "venue": "Heritage Auctions",
+      "category": "trophy",
+      "sources": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_most_expensive_cards_from_collectible_card_games"
+        }
+      ],
+      "group": "no3-trainer"
+    },
+    {
+      "id": "gengar-vending-psa10-2026",
+      "card": "Gengar (holo)",
+      "set": "Japanese Vending Masaki promo #94",
+      "year": 1999,
+      "language": "Japanese",
+      "grade": "PSA 10",
+      "priceUsd": 207000,
+      "date": "2026-09-12",
+      "venue": "eBay",
+      "category": "other",
+      "sources": [
+        {
+          "label": "Sports Illustrated",
+          "url": "https://www.si.com/collectibles/another-1-million-charizard-leads-biggest-tcg-sales"
+        }
+      ],
+      "group": "gengar-vending"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.tcgdex.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; worker-src 'self'; frame-src https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="site-root" content="./">
+<title data-i18n="scan.title">Pokémon Card Scanner — Scan a Card or a Whole Binder Page | PokyVault</title>
+<meta name="description" content="Free Pokémon card scanner: point your camera at a card or a full binder page and see what it's worth. Runs on your device, so your photos are never uploaded." data-i18n-attr="content:scan.desc">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PokyVault">
+<meta property="og:title" content="Scan your Pokémon cards and see what they're worth" data-i18n-attr="content:scan.ogTitle">
+<meta property="og:description" content="One card or a whole binder page. Recognition runs on your device." data-i18n-attr="content:scan.ogDesc">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d1a">
+<!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/monetize.js" defer></script>
+<script src="assets/js/scan.js" type="module"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><img class="brand-mark" src="assets/img/logo-mark.svg" width="30" height="30" alt=""><span class="brand-name">Poky<span class="brand-accent">Vault</span></span></a>
+  <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.navLabel">
+    <a href="./" data-i18n="common.nav.top">Top 100</a>
+    <a href="records.html" data-i18n="common.nav.records">Records</a>
+    <a href="scan.html" aria-current="page" data-i18n="common.nav.scan">Scan</a>
+  </nav>
+</header>
+
+<main class="scan-page">
+  <section class="hero hero-compact">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> <span data-i18n="scan.eyebrow">Runs on your device: photos never leave it</span></p>
+    <h1 data-i18n="scan.h1">Scan your cards. <em>See what they're worth.</em></h1>
+    <p class="lede" data-i18n="scan.lede">Scan one card, or a whole binder page at once. We read the name and number, match the card and show today's market price.</p>
+  </section>
+
+  <section class="scanner" aria-label="Card scanner" data-i18n-attr="aria-label:scan.section">
+    <div class="scan-controls">
+      <div class="segmented" role="radiogroup" aria-label="What are you scanning?" data-i18n-attr="aria-label:scan.modeLabel" id="mode">
+        <button type="button" role="radio" aria-checked="true" data-mode="single" data-i18n="scan.mode.single">Single card</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="binder" data-i18n="scan.mode.binder">Binder page</button>
+      </div>
+      <label class="sort grid-pick" id="grid-pick" hidden>
+        <span class="visually-hidden" data-i18n="scan.pockets">Pockets per page</span>
+        <select id="grid-size">
+          <option value="3x3" data-i18n="scan.g33">9 pockets (3 × 3)</option>
+          <option value="3x4" data-i18n="scan.g34">12 pockets (3 × 4)</option>
+          <option value="2x2" data-i18n="scan.g22">4 pockets (2 × 2)</option>
+          <option value="4x4" data-i18n="scan.g44">16 pockets (4 × 4)</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- step 1: choose a source -->
+    <div class="scan-step" id="step-source">
+      <div class="scan-drop" id="drop">
+        <div class="scan-drop-mascot mascot-body" aria-hidden="true"></div>
+        <p class="scan-drop-title" id="source-title" data-i18n="scan.single.title">Scan a single card</p>
+        <p class="muted small" id="source-tip" data-i18n="scan.single.tip">Lay the card flat in good light, avoid glare, and fill the frame.</p>
+        <div class="actions center">
+          <button type="button" class="btn btn-primary" id="use-camera">📷 <span data-i18n="scan.camera">Use camera</span></button>
+          <label class="btn btn-ghost file-btn">🖼 <span data-i18n="scan.upload">Upload photo</span><input type="file" id="file" accept="image/*" hidden></label>
+        </div>
+        <p class="muted small" data-i18n="scan.drop">Or drop a photo here.</p>
+      </div>
+    </div>
+
+    <!-- step 1b: live camera -->
+    <div class="scan-step" id="step-camera" hidden>
+      <div class="camera">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="camera-frame" id="camera-frame" aria-hidden="true"></div>
+        <p class="camera-tip" id="camera-tip" data-i18n="scan.camTip">Fit the card inside the frame</p>
+      </div>
+      <div class="actions center">
+        <button type="button" class="btn btn-ghost" id="cam-cancel" data-i18n="scan.cancel">Cancel</button>
+        <button type="button" class="shutter" id="shutter" aria-label="Take photo" data-i18n-attr="aria-label:scan.shutter"></button>
+        <span class="shutter-spacer" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <!-- step 2: adjust the frame -->
+    <div class="scan-step" id="step-adjust" hidden>
+      <p class="muted small center" id="adjust-tip" data-i18n="scan.adjust.single">Drag the frame or its corners so it covers the card exactly.</p>
+      <div class="adjust" id="adjust">
+        <canvas id="photo"></canvas>
+        <div class="crop" id="crop" tabindex="0" aria-label="Crop frame. Use arrow keys to move." data-i18n-attr="aria-label:scan.cropLabel">
+          <span class="handle" data-h="nw"></span><span class="handle" data-h="ne"></span>
+          <span class="handle" data-h="sw"></span><span class="handle" data-h="se"></span>
+        </div>
+      </div>
+      <div class="actions center">
+        <button type="button" class="btn btn-ghost" id="retake" data-i18n="scan.retake">Retake</button>
+        <button type="button" class="btn btn-primary" id="run-scan">⚡ <span data-i18n="scan.run">Scan</span></button>
+      </div>
+    </div>
+
+    <!-- step 3: results -->
+    <div class="scan-step" id="step-results" hidden>
+      <div class="scan-progress" id="progress" hidden>
+        <div class="loader-mascot mascot-body" aria-hidden="true"></div>
+        <p id="progress-text" role="status" data-i18n="scan.warming">Warming up the scanner…</p>
+        <div class="bar"><span id="progress-bar"></span></div>
+      </div>
+      <div class="results-head" id="results-head" hidden>
+        <div>
+          <p class="eyebrow" id="results-count"></p>
+          <p class="results-total" id="results-total"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="add-all" data-i18n="scan.addAll">Add all to collection</button>
+          <button type="button" class="btn btn-ghost" id="scan-again" data-i18n="scan.again">Scan another</button>
+        </div>
+      </div>
+      <ol class="results" id="results"></ol>
+    </div>
+  </section>
+
+  <section class="collection" id="collection" aria-labelledby="col-title">
+    <div class="collection-head">
+      <div>
+        <h2 id="col-title" data-i18n="scan.col.title">My collection</h2>
+        <p class="muted small"><span data-i18n="scan.col.saved">Saved only in this browser.</span> <span id="col-summary"></span></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="col-refresh" data-i18n="scan.col.refresh">Refresh prices</button>
+        <button type="button" class="btn btn-ghost" id="col-export" data-i18n="scan.col.export">Export CSV</button>
+        <button type="button" class="btn btn-ghost" id="col-clear" data-i18n="scan.col.clear">Clear</button>
+      </div>
+    </div>
+    <p class="collection-total" id="col-total">$0</p>
+    <ul class="col-list" id="col-list"></ul>
+    <p class="empty small" id="col-empty" data-i18n="scan.col.empty">Scanned cards you add show up here, with a running total.</p>
+  </section>
+
+  <div class="ad-wrap" data-ad-host><span class="ad-label" data-i18n="common.ad">Advertisement</span><div class="ad-slot" data-ad="footer"></div></div>
+
+  <section class="faq" aria-labelledby="scan-faq">
+    <h2 id="scan-faq" data-i18n="scan.faq">Scanner FAQ</h2>
+    <details><summary data-i18n="scan.faq.upload.q">Are my photos uploaded anywhere?</summary><p data-i18n="scan.faq.upload.a">No. The photo is processed by your own browser: the text recognition engine is downloaded once (about 7 MB) and runs on your device. Only the card name and number we read are sent to the public TCGdex card database to look the card up.</p></details>
+    <details><summary data-i18n="scan.faq.accuracy.q">How accurate is it?</summary><p data-i18n="scan.faq.accuracy.a">It reads the card name at the top and the collector number at the bottom (like "4/102"), then compares your photo with the matching cards to pick the right set. Clear, flat, glare-free photos work best. Every result has a "Fix" button if we pick the wrong card.</p></details>
+    <details><summary data-i18n="scan.faq.graded.q">Can it scan graded cards or Japanese cards?</summary><p data-i18n="scan.faq.graded.a">Not yet. It's built for raw English cards. Slabs and Japanese cards usually won't match.</p></details>
+    <details><summary data-i18n="scan.faq.price.q">Which price is shown?</summary><p data-i18n="scan.faq.price.a">The same rule as our Top 100: the TCGplayer market price (recent sales) for the most valuable printed version, or an estimate from Cardmarket sales when there are no recent TCGplayer sales. Prices are for ungraded, near-mint cards.</p></details>
+  </section>
+</main>
+
+<dialog class="details picker" id="picker" aria-labelledby="picker-title">
+  <div class="picker-shell">
+    <button type="button" class="icon-btn d-close" data-close aria-label="Close" data-i18n-attr="aria-label:common.close">✕</button>
+    <h2 id="picker-title" data-i18n="scan.pick.title">Find the right card</h2>
+    <form class="picker-form" id="picker-form">
+      <label class="search"><span class="visually-hidden" data-i18n="scan.pick.name">Card name</span><input id="picker-name" type="search" placeholder="Card name, e.g. Charizard" data-i18n-attr="placeholder:scan.pick.namePh" maxlength="40" autocomplete="off" required></label>
+      <label class="search narrow"><span class="visually-hidden" data-i18n="scan.pick.num">Number</span><input id="picker-num" inputmode="numeric" placeholder="No. (optional)" data-i18n-attr="placeholder:scan.pick.numPh" maxlength="6" autocomplete="off"></label>
+      <button class="btn btn-primary" type="submit" data-i18n="scan.pick.search">Search</button>
+    </form>
+    <p class="muted small" id="picker-status"></p>
+    <ol class="picker-grid" id="picker-grid"></ol>
+  </div>
+</dialog>
+
+<footer class="site-footer">
+  <nav aria-label="Legal" data-i18n-attr="aria-label:common.legal"><a href="about.html" data-i18n="common.about">About</a><a href="privacy.html" data-i18n="common.privacy">Privacy</a><a href="terms.html" data-i18n="common.terms">Terms</a><a href="#" data-consent-open data-i18n="common.cookies">Cookie settings</a></nav>
+  <p class="small muted" data-i18n="scan.footer">PokyVault is an independent fan-made price guide, not affiliated with Nintendo, The Pokémon Company, Creatures or GAME FREAK. Card data via TCGdex; prices from TCGplayer &amp; Cardmarket. Text recognition by Tesseract.js (Apache-2.0).</p>
+</footer>
+</body>
+</html>

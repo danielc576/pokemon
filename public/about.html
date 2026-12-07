@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; frame-src https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>About PokyVault — How we rank the most valuable Pokémon cards</title>
+<meta name="description" content="PokyVault is a free, independent price guide that ranks the 100 most valuable Pokémon cards every day. Here's where the data comes from and how it works.">
+<meta name="theme-color" content="#0b0d1a">
+<!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/monetize.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><img class="brand-mark" src="assets/img/logo-mark.svg" width="30" height="30" alt=""><span class="brand-name">Poky<span class="brand-accent">Vault</span></span></a>
+  <nav class="site-nav" aria-label="Main"><a href="./">Top 100</a><a href="records.html">Records</a><a href="scan.html">Scan</a></nav>
+</header>
+<main class="prose">
+  <h1>About PokyVault</h1>
+  <p>PokyVault is a free, fast and slightly electric way to see which Pokémon cards are worth the most <strong>today</strong>. No sign-up, no clutter: just the Top 100, ranked by real market prices, with every card one tap away from its full price breakdown.</p>
+
+  <h2>Where the prices come from</h2>
+  <p>Card data and prices come from <a href="https://tcgdex.dev" rel="noopener noreferrer" target="_blank">TCGdex</a>, an open Pokémon TCG database that publishes daily prices from <strong>TCGplayer</strong> (US marketplace, USD) and <strong>Cardmarket</strong> (European marketplace, EUR).</p>
+
+  <h2>How the ranking works</h2>
+  <ul>
+    <li>Once a week we check the price of every English Pokémon card (around 24,000 cards).</li>
+    <li>Every day we re-price the 600 most valuable cards and any newly released ones.</li>
+    <li>Each card is ranked by the highest TCGplayer <em>market price</em> across its printed versions (1st Edition, Unlimited, Holofoil, Reverse Holofoil…).</li>
+    <li>A single seller's asking price is not a value. When a version has no recent TCGplayer sales, we estimate it from Cardmarket's sales trend (converted to USD at the European Central Bank rate), capped at the cheapest TCGplayer listing, and label it "Est.". Versions with no sales evidence at all are not ranked.</li>
+    <li>When a reported price looks inconsistent (for example a thinly traded card whose market price is far from its median listing), we use the more conservative number.</li>
+    <li>We save a daily snapshot of every card in the ranking, which powers the price history charts and the weekly trend arrows.</li>
+  </ul>
+
+  <h2>The Japanese list</h2>
+  <p>The <a href="japan.html">Japanese list</a> ranks modern Japanese printings (Sword &amp; Shield and Scarlet &amp; Violet era, the Japanese sets with card images in TCGdex) separately, because they are a different market. Each card's value is the middle of Cardmarket's price trend, 7-day and 30-day averages, converted from euros to US dollars at the European Central Bank rate. English Pokémon names are added only when the printed Japanese name matches a species exactly, using species names from <a href="https://pokeapi.co" rel="noopener noreferrer" target="_blank">PokeAPI</a>.</p>
+
+  <h2>What the prices are not</h2>
+  <p>Prices are for ungraded (raw) near-mint cards. Graded copies (PSA, BGS, CGC) and rare promos that never trade publicly can be worth far more. Prices are informational only and are not an offer to buy or sell, nor financial advice.</p>
+
+  <h2>Not affiliated</h2>
+  <p>PokyVault is an independent fan project. It is not affiliated with, endorsed or sponsored by Nintendo, The Pokémon Company, Creatures Inc., GAME FREAK, TCGplayer or Cardmarket. Pokémon and all card names and images are trademarks and © of their respective owners. Our mascot, Sparky, is an original character.</p>
+</main>
+<footer class="site-footer">
+  <nav aria-label="Legal"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="#" data-consent-open>Cookie settings</a></nav>
+</footer>
+</body>
+</html>

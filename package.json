@@ -1,0 +1,14 @@
+{
+  "name": "pokyvault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Top 100 most valuable Pokémon cards — static site, refreshed daily.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:full": "node scripts/build.mjs --full",
+    "build:offline": "node scripts/build.mjs --offline",
+    "dev": "node scripts/serve.mjs 8080"
+  }
+}

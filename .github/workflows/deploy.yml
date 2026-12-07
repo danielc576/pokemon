@@ -1,0 +1,82 @@
+name: Refresh prices & deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * *' # daily 04:23 UTC (TCGdex updates prices just after midnight UTC)
+  workflow_dispatch:
+    inputs:
+      full_scan:
+        description: 'Force a full scan of every card'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # commit refreshed data/history back to the repo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site (refresh data on schedule / manual runs)
+        env:
+          SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+          EVENT: ${{ github.event_name }}
+          FULL: ${{ inputs.full_scan }}
+        run: |
+          if [ "$EVENT" = "push" ] && [ -s public/data/cards.json ]; then
+            # keep the Top 100 as committed; re-fetch only the few cards the auction records link to
+            node scripts/build.mjs --records
+          elif [ "$FULL" = "true" ]; then
+            node scripts/build.mjs --full
+          else
+            node scripts/build.mjs
+          fi
+
+      - name: Commit refreshed data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data data
+          if git diff --cached --quiet; then
+            echo "No data changes"
+          else
+            git commit -m "data: price refresh $(date -u +%F)"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

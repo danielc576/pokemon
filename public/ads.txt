@@ -1,0 +1,3 @@
+# Replace pub-XXXXXXXXXXXXXXXX with your AdSense publisher ID, then remove the leading "# ".
+# Must be served from the ROOT of your custom domain (https://yourdomain.com/ads.txt).
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; frame-src https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="site-root" content="./">
+<title data-i18n="rec.title">Most Expensive Pokémon Cards Ever Sold — Auction Records | PokyVault</title>
+<meta name="description" content="The biggest verified Pokémon card sales ever, from the $16.49M PSA 10 Pikachu Illustrator to million-dollar 1st Edition Charizards. Grades, dates, auction houses and sources." data-i18n-attr="content:rec.desc">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PokyVault">
+<meta property="og:title" content="The most expensive Pokémon cards ever sold" data-i18n-attr="content:rec.ogTitle">
+<meta property="og:description" content="From the $16.49M Pikachu Illustrator to $1M Charizards: graded auction records with sources." data-i18n-attr="content:rec.ogDesc">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d1a">
+<!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/monetize.js" defer></script>
+<script src="assets/js/records.js" type="module"></script>
+</head>
+<body>
+<a class="skip-link" href="#records" data-i18n="rec.skip">Skip to the records</a>
+<header class="site-header">
+  <a class="brand" href="./"><img class="brand-mark" src="assets/img/logo-mark.svg" width="30" height="30" alt=""><span class="brand-name">Poky<span class="brand-accent">Vault</span></span></a>
+  <nav class="site-nav" aria-label="Main" data-i18n-attr="aria-label:common.navLabel">
+    <a href="./" data-i18n="common.nav.top">Top 100</a>
+    <a href="records.html" aria-current="page" data-i18n="common.nav.records">Records</a>
+    <a href="scan.html" data-i18n="common.nav.scan">Scan</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow"><span class="live-dot gold" aria-hidden="true"></span> <span data-i18n="rec.eyebrow">Graded auction &amp; private sales</span></p>
+    <h1 data-i18n="rec.h1">The most expensive Pokémon cards <em>ever sold</em></h1>
+    <p class="lede" data-i18n="rec.lede">The six-, seven- and eight-figure sales: professionally graded copies sold at auction or privately. Tap a slab to see the grade and auction house, then open the details for every sale of that card and the sources we verified it against.</p>
+    <dl class="stats" id="rec-stats" aria-live="polite">
+      <div class="stat"><dt data-i18n="rec.stat.record">All-time record</dt><dd class="skeleton-text">—</dd></div>
+      <div class="stat"><dt data-i18n="rec.stat.millions">Million-dollar sales</dt><dd class="skeleton-text">—</dd></div>
+      <div class="stat"><dt data-i18n="rec.stat.recent">Most recent record</dt><dd class="skeleton-text">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="toolbar" aria-label="Filter and sort" data-i18n-attr="aria-label:rec.toolbar">
+    <div class="chips" role="radiogroup" aria-label="Category" data-i18n-attr="aria-label:rec.category" id="rec-cats">
+      <button type="button" class="chip" role="radio" aria-checked="true" data-cat="all" data-i18n="rec.cat.all">All</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-cat="illustrator" data-i18n="rec.cat.illustrator">Pikachu Illustrator</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-cat="charizard" data-i18n="rec.cat.charizard">Charizard</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-cat="trophy" data-i18n="rec.cat.trophy">Trophy &amp; one-offs</button>
+      <button type="button" class="chip" role="radio" aria-checked="false" data-cat="other" data-i18n="rec.cat.other">Other legends</button>
+    </div>
+    <label class="sort">
+      <span class="visually-hidden" data-i18n="common.sortBy">Sort by</span>
+      <select id="rec-sort">
+        <option value="price" data-i18n="rec.sort.price">Highest price</option>
+        <option value="recent" data-i18n="rec.sort.recent">Most recent</option>
+        <option value="oldest" data-i18n="rec.sort.oldest">Oldest</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="stage" aria-label="Auction records" data-i18n-attr="aria-label:rec.stage">
+    <ol class="grid grid-slabs" id="records"></ol>
+    <div class="empty" id="rec-error" role="alert" hidden><p data-i18n="rec.error">Couldn't load the records. Please try again.</p></div>
+  </section>
+
+  <div class="ad-wrap" data-ad-host><span class="ad-label" data-i18n="common.ad">Advertisement</span><div class="ad-slot" data-ad="footer"></div></div>
+
+  <section class="faq prose-lite" aria-labelledby="why-title">
+    <h2 id="why-title" data-i18n="rec.why.h">Why do these cards sell for so much more than the Top 100?</h2>
+    <p data-i18n="rec.why.p1">Our <a href="./">Top 100</a> ranks <strong>ungraded</strong> cards by everyday marketplace sales. The cards here are <strong>graded</strong>: authenticated and scored from 1 to 10 by PSA, CGC, SGC or Beckett, then sealed in a tamper-proof case (a "slab"). A gem-mint 10 can be one of only a few dozen copies in the world, so the same card can sell for 10 to 1,000 times its raw price.</p>
+    <p data-i18n="rec.why.p2">Many of the biggest sales aren't regular cards at all. They're prizes from 1990s Japanese contests and tournaments (Pikachu Illustrator, No. 1 to No. 3 Trainer trophies) that were never sold in packs and exist in tiny numbers.</p>
+    <h2 data-i18n="rec.verify.h">How we verify each sale</h2>
+    <p data-i18n="rec.verify.p1">We only list sales stated by a reputable report or public record (auction house results, Guinness World Records, major news outlets, Sports Illustrated's collectibles desk), and we link the sources on every sale. Prices include the buyer's premium where reported. When reports disagree, or a figure only appears on marketing blogs, we leave it out.</p>
+    <h2 data-i18n="rec.images.h">Why do some cards have no picture?</h2>
+    <p data-i18n="rec.images.p1">Card pictures come from the open TCGdex catalogue, which only covers cards released in packs and boxes. Contest and trophy cards such as Pikachu Illustrator were never released, so there is no openly licensed scan of them, and we don't copy auction-house photos. Each of those sales links to a news report with photos. When the sold card shares its artwork with a catalogue card (for example the 1996 Japanese Charizard), we show that card and say so.</p>
+    <p class="small muted" id="rec-updated"></p>
+  </section>
+</main>
+
+<dialog class="details" id="rec-details" aria-labelledby="rd-title">
+  <div class="d-shell">
+    <button type="button" class="icon-btn d-close" data-close aria-label="Close" data-i18n-attr="aria-label:common.close">✕</button>
+    <div class="d-media">
+      <div id="rd-media"></div>
+      <div class="d-nav">
+        <button type="button" class="icon-btn" id="rd-prev" aria-label="Previous sale" data-i18n-attr="aria-label:rec.prev"><span class="dir-arrow" aria-hidden="true">←</span></button>
+        <span id="rd-pos" class="muted small"></span>
+        <button type="button" class="icon-btn" id="rd-next" aria-label="Next sale" data-i18n-attr="aria-label:rec.next"><span class="dir-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="d-body" id="rd-body"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<footer class="site-footer">
+  <nav aria-label="Legal" data-i18n-attr="aria-label:common.legal"><a href="about.html" data-i18n="common.about">About</a><a href="privacy.html" data-i18n="common.privacy">Privacy</a><a href="terms.html" data-i18n="common.terms">Terms</a><a href="#" data-consent-open data-i18n="common.cookies">Cookie settings</a></nav>
+  <p class="small muted" data-i18n="rec.footer">PokyVault is an independent fan-made price guide, not affiliated with Nintendo, The Pokémon Company, Creatures, GAME FREAK, PSA, CGC, SGC, Beckett or any auction house. Card names and images © their respective owners. Sale figures are as reported by the linked sources.</p>
+</footer>
+</body>
+</html>
