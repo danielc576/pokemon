@@ -81,7 +81,7 @@ jobs:
       page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # Ping Bing & co. (IndexNow) with every URL in the live sitemap. Never fails the run.
   indexnow:
