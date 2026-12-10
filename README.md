@@ -25,9 +25,11 @@ GitHub Action (daily cron) ──► scripts/build.mjs ──► TCGdex API (TCG
         │                         ├─ public/data/cards.json + history.json (committed → price history)
         │                         ├─ public/data/cards-ja.json + history-ja.json (Japanese list, /v2/ja, Cardmarket)
         │                         ├─ public/data/records-live.json (catalogue facts + ungraded price for linked auction records)
+        │                         ├─ data/sets.json (every card of the trending sets in data/trend-sets.json)
         │                         ├─ public/<lang>/… translated pages + card pages (generated)
-        │                         └─ public/card/<id>/index.html + sitemap.xml (hreflang) + robots.txt (generated)
-        └──► deploy public/ to GitHub Pages
+        │                         └─ public/card/<id>/, public/sets/<slug>/ + sitemap.xml (hreflang) + robots.txt (generated)
+        ├──► deploy public/ to GitHub Pages
+        └──► scripts/indexnow.mjs: ping Bing & co. with every sitemap URL (IndexNow)
 Browser ──► same-origin data/cards.json ──► app.js renders (no API keys, no CORS, fast)
 ```
 
@@ -99,6 +101,27 @@ A second Top 100 for Japanese printings, a separate market with its own prices. 
   we only link exact listings. Ads only.
 - Refresh `data/dex-names.json` when new Pokémon are released: `node scripts/dex-names.mjs`.
 
+## Set price guides (`/sets/<slug>/`)
+
+One page per trending set: every card ranked by price (same `bestTcgPrice` rule as the Top 100), the top 24 with
+art, the full card list by number, "one of each card" total, and a short FAQ (with `FAQPage` JSON-LD). Cards in the
+Top 100 link to their card page, the rest to their exact TCGplayer product; Top 100 card pages link back to their set's
+guide. A hub at `/sets/` lists them all. Refreshed by every daily run (~150 API calls per set); a guide whose fetch
+fails keeps yesterday's data, and a set with fewer than 10 priced cards isn't published.
+
+**Choosing sets** (monthly, 15 min): Google Trends, US, past 90 days, "pokemon cards" and "pokemon card value" →
+Related queries → **Rising**. A set name that keeps showing up ("delta reign chase cards", "rgb mew") gets a guide if
+TCGdex has it (`https://api.tcgdex.net/v2/en/sets`). Then:
+
+1. Add `{ "slug": "set-name", "sets": ["<tcgdex id>"] }` to `data/trend-sets.json` (several ids = one guide, e.g. a
+   main set and its Classic Collection). Drop sets nobody searches anymore.
+2. Add the link to the "Set price guides" section of `public/index.html` (the build warns if one is missing).
+3. `node scripts/build.mjs --sets`, check `/sets/<slug>/` locally, commit `data/trend-sets.json`, `data/sets.json` and
+   `index.html`.
+
+Not every trend can have a guide: in Dec 2026 "McDonald's 2026 cards" was rising fast, but TCGdex has no data for that
+promo set yet, so there's no page (we only publish real prices).
+
 ## Languages (i18n)
 
 English pages are the source. The build writes a translated copy of every page to `public/<folder>/` (gitignored),
@@ -127,6 +150,8 @@ node scripts/build.mjs           # refresh data (first run = full scan, ~15 min)
 node scripts/build.mjs --offline # regenerate pages from existing data
 node scripts/build.mjs --records # re-fetch only the auction-record cards, then pages
 node scripts/build.mjs --japan   # refresh only the Japanese list (first run = full scan, ~5 min), then pages
+node scripts/build.mjs --sets    # refresh only the set price guides (data/trend-sets.json), then pages
+node scripts/indexnow.mjs https://pokyvault.xyz/ --dry-run   # what IndexNow would submit (CI does it after deploy)
 node scripts/dex-names.mjs       # refresh data/dex-names.json (species names, PokeAPI)
 node scripts/i18n.mjs --check    # is every translation key present in every language?
 node scripts/serve.mjs 8080      # http://localhost:8080   (add ?ads=debug to see ad slots)
@@ -177,6 +202,11 @@ One-time setup, about 30 minutes plus DNS propagation. Nothing here needs a serv
 Then, in order:
 
 - **Google Search Console**: add the domain property (DNS TXT), submit `https://pokyvault.xyz/sitemap.xml`.
+  URL Inspection → Request indexing for new pages (about 10 a day): the homepage, `/scan.html`, `/sets/` and each set guide first.
+- **IndexNow** (Bing, DuckDuckGo, Yahoo, ChatGPT search, Yandex, Seznam, Naver): nothing to set up. The `indexnow` job
+  submits every sitemap URL after each deploy, using the public key file `public/64aabe778fed8a68c26dde864c7b1465.txt`
+  (don't delete or rename it). It never fails the run; check its log under Actions. Optional: add the site to
+  Bing Webmaster Tools (it can import from Search Console) to see what Bing indexed.
 - **Analytics (Google Tag Manager, already on: `GTM-N2TJBKLL` in `config.js`)**. The container's GA4 tag
   (`G-DP3FDBK7Z1`) records page views. To also get the site's own events, in tagmanager.google.com:
   1. **Variables** → New → Data Layer Variable for each parameter you want in reports. All of them: `lang` (every event),

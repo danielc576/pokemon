@@ -77,6 +77,32 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Ping Bing & co. (IndexNow) with every URL in the live sitemap. Never fails the run.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Submit URLs to IndexNow
+        env:
+          SITE_URL: ${{ vars.SITE_URL || needs.deploy.outputs.page_url }}
+        run: |
+          case "$SITE_URL" in
+            https://*.github.io/*) echo "::warning::SITE_URL is the github.io address; set the repo variable SITE_URL to the custom domain for IndexNow"; exit 0 ;;
+          esac
+          sleep 60 # let the CDN pick up the new key file and sitemap
+          node scripts/indexnow.mjs "$SITE_URL"

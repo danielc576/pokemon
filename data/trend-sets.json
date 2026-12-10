@@ -1,0 +1,8 @@
+{
+  "_doc": "Set price guides (public/sets/<slug>/), refreshed daily by scripts/build.mjs. Pick sets from Google Trends Rising (see README). 'sets' are TCGdex set ids; the first one names the guide. Keep public/index.html's set-guide links in step.",
+  "guides": [
+    { "slug": "30th-celebration", "sets": ["30th", "30th-c"] },
+    { "slug": "delta-reign", "sets": ["me06"] },
+    { "slug": "perfect-order", "sets": ["me03"] }
+  ]
+}

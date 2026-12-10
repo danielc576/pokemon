@@ -7,6 +7,7 @@
  *   node scripts/build.mjs --offline  reuse public/data/cards.json, only (re)generate pages
  *   node scripts/build.mjs --records  re-fetch only the cards linked from the auction records
  *   node scripts/build.mjs --japan    refresh only the modern Japanese list (public/data/cards-ja.json)
+ *   node scripts/build.mjs --sets     refresh only the set price guides (data/trend-sets.json -> data/sets.json)
  *
  * Env:
  *   SITE_URL   absolute site URL for canonical/sitemap, e.g. https://pokyvault.xyz/
@@ -37,11 +38,16 @@ const JA_CARDS_FILE = path.join(DATA_DIR, 'cards-ja.json');
 const JA_HISTORY_FILE = path.join(DATA_DIR, 'history-ja.json');
 const JA_STATE_FILE = path.join(ROOT, 'data', 'scan-state-ja.json');
 const DEX_FILE = path.join(ROOT, 'data', 'dex-names.json');
+// Set price guides (public/sets/<slug>/): which sets in data/trend-sets.json, priced data in data/sets.json
+const TREND_FILE = path.join(ROOT, 'data', 'trend-sets.json');
+const SETS_FILE = path.join(ROOT, 'data', 'sets.json');
+const CHASE_N = 24; // cards shown with art at the top of a set guide
 
 const OFFLINE = process.argv.includes('--offline');
 const FORCE_FULL = process.argv.includes('--full');
 const RECORDS_ONLY = process.argv.includes('--records'); // re-fetch only the auction-record cards, keep the Top 100 as is
 const JAPAN_ONLY = process.argv.includes('--japan'); // refresh only the Japanese list
+const SETS_ONLY = process.argv.includes('--sets'); // refresh only the set price guides
 const API = 'https://api.tcgdex.net/v2/en';
 const API_JA = 'https://api.tcgdex.net/v2/ja';
 const JA_CANDIDATES = 300;
@@ -283,15 +289,69 @@ function alternates(pagePath) {
     `<link rel="alternate" hreflang="x-default" href="${esc(SITE_URL + pagePath)}">`].join('\n');
 }
 
-function cardPage(c, prev, next, data, lang, dict) {
+/** Translation + formatting helpers for one generated page. */
+function pageText(lang, dict) {
   const tt = (key, fallback, vars) => {
     const s = typeof dict[key] === 'string' ? dict[key] : fallback;
     return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : s;
   };
   const rt = (key, fallback) => (typeof dict[key] === 'string' ? dict[key] : fallback); // shared runtime strings
   const money = (v, cur) => (v == null ? '—' : new Intl.NumberFormat(lang.locale, { style: 'currency', currency: cur, maximumFractionDigits: v >= 100 ? 0 : 2 }).format(v));
-  const $usd = (v) => money(v, 'USD');
-  const $eur = (v) => money(v, 'EUR');
+  const day = (iso) => (iso ? new Intl.DateTimeFormat(lang.locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)) : '');
+  return { tt, rt, $usd: (v) => money(v, 'USD'), $eur: (v) => money(v, 'EUR'), day };
+}
+
+/** The frame every generated page shares: head (CSP, SEO, social), header with language menu, footer. */
+function pageShell({ lang, dict, up, home, pagePath, title, desc, ogTitle, ogImage, ld, main }) {
+  const { tt, rt } = pageText(lang, dict);
+  const canonical = SITE_URL ? `${SITE_URL}${lang.path}${pagePath}` : '';
+  return `<!doctype html>
+<html lang="${lang.code}" dir="${lang.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="site-root" content="${up}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n${alternates(pagePath)}` : ''}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PokyVault">
+<meta property="og:title" content="${esc(ogTitle)}">
+<meta property="og:description" content="${esc(desc)}">
+${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d1a">
+<!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
+<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
+<link rel="stylesheet" href="${up}assets/css/styles.css">
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
+${lang.path ? `<script type="application/json" id="i18n">${JSON.stringify(Object.fromEntries(Object.entries(dict).filter(([k]) => k.startsWith('rt.consent.')))).replace(/</g, '\\u003c')}</script>` : ''}
+<script src="${up}assets/js/config.js" defer></script>
+<script src="${up}assets/js/monetize.js" defer></script>
+</head>
+<body class="page">
+<header class="site-header">
+  <a class="brand" href="${home}"><img class="brand-mark" src="${up}assets/img/logo-mark.svg" width="30" height="30" alt=""><span class="brand-name">Poky<span class="brand-accent">Vault</span></span></a>
+  <nav class="site-nav" aria-label="${esc(rt('common.navLabel', 'Main'))}"><a href="${home}">${esc(rt('common.nav.top', 'Top 100'))}</a><a href="${home}records.html">${esc(rt('common.nav.records', 'Records'))}</a><a href="${home}scan.html">${esc(rt('common.nav.scan', 'Scan'))}</a></nav>
+  ${langMenuHtml(lang, (l) => `${up}${l.path}${pagePath}`)}
+</header>
+${main}
+<footer class="site-footer">
+  <nav aria-label="${esc(rt('common.legal', 'Legal'))}"><a href="${up}about.html">${esc(rt('common.about', 'About'))}</a><a href="${up}privacy.html">${esc(rt('common.privacy', 'Privacy'))}</a><a href="${up}terms.html">${esc(rt('common.terms', 'Terms'))}</a><a href="#" data-consent-open>${esc(rt('common.cookies', 'Cookie settings'))}</a></nav>
+  <p class="small muted">${esc(tt('card.footer', 'PokyVault is an independent fan-made price guide, not affiliated with Nintendo, The Pokémon Company, Creatures or GAME FREAK. Card images and names © their respective owners. Data via TCGdex; prices from TCGplayer & Cardmarket.'))}</p>
+</footer>
+</body>
+</html>
+`;
+}
+
+let GUIDE_BY_SET = new Map(); // TCGdex set id -> { slug, name } of its set price guide (filled by writePages)
+
+function cardPage(c, prev, next, data, lang, dict) {
+  const { tt, rt, $usd, $eur } = pageText(lang, dict);
   const up = lang.path ? '../../../' : '../../'; // to the site root
   const home = '../../'; // to this language's home
   const pagePath = `card/${c.id}/`;
@@ -355,40 +415,9 @@ function cardPage(c, prev, next, data, lang, dict) {
   const cm = c.cardmarket;
   const lede = [T('lede'), changeTxt, T('ledeEnd')].filter(Boolean).join(' ');
 
-  return `<!doctype html>
-<html lang="${lang.code}" dir="${lang.dir}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="site-root" content="${up}">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n${alternates(pagePath)}` : ''}
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="PokyVault">
-<meta property="og:title" content="${esc(T('og'))}">
-<meta property="og:description" content="${esc(desc)}">
-${c.images.large || SITE_URL ? `<meta property="og:image" content="${esc(c.images.large || `${SITE_URL}og-image.png`)}">` : ''}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0d1a">
-<!-- <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX"> -->
-<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
-<link rel="stylesheet" href="${up}assets/css/styles.css">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-${lang.path ? `<script type="application/json" id="i18n">${JSON.stringify(Object.fromEntries(Object.entries(dict).filter(([k]) => k.startsWith('rt.consent.')))).replace(/</g, '\\u003c')}</script>` : ''}
-<script src="${up}assets/js/config.js" defer></script>
-<script src="${up}assets/js/monetize.js" defer></script>
-</head>
-<body class="page">
-<header class="site-header">
-  <a class="brand" href="${home}"><img class="brand-mark" src="${up}assets/img/logo-mark.svg" width="30" height="30" alt=""><span class="brand-name">Poky<span class="brand-accent">Vault</span></span></a>
-  <nav class="site-nav" aria-label="${esc(rt('common.navLabel', 'Main'))}"><a href="${home}">${esc(rt('common.nav.top', 'Top 100'))}</a><a href="${home}records.html">${esc(rt('common.nav.records', 'Records'))}</a><a href="${home}scan.html">${esc(rt('common.nav.scan', 'Scan'))}</a></nav>
-  ${langMenuHtml(lang, (l) => `${up}${l.path}${pagePath}`)}
-</header>
-<main class="card-page">
+  const guide = JA ? null : GUIDE_BY_SET.get(c.set.id);
+
+  const main = `<main class="card-page">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${home}">${esc(rt('common.nav.top', 'Top 100'))}</a> <span aria-hidden="true">/</span> ${JA ? `<a href="${listHome}">${esc(rt('common.japan', 'Japanese cards'))}</a> <span aria-hidden="true">/</span> ` : ''}<span><bdi>${esc(name)}</bdi></span></nav>
   <div class="cp-grid">
     <figure class="cp-media">
@@ -411,7 +440,7 @@ ${lang.path ? `<script type="application/json" id="i18n">${JSON.stringify(Object
         <a class="btn btn-primary" href="${listHome}#card=${esc(c.id)}">${esc(T('open'))}</a>
         ${c.tcgplayer.url ? `<a class="btn btn-ghost" href="${esc(c.tcgplayer.url)}" target="_blank" rel="sponsored noopener noreferrer">${esc(rt('rt.buyTcg', 'Buy on TCGplayer'))} ↗</a>` : ''}
       </div>
-      <p class="small muted">${esc(tt('card.updated', 'Prices updated {date}. For information only, not financial advice.', { date: data.generatedAt.slice(0, 10) }))}</p>
+      ${guide ? `<p class="guide-link"><a href="${home}sets/${esc(guide.slug)}/">${esc(tt('set.guideLink', 'All {set} card prices', { set: guide.name }))} <span class="dir-arrow" aria-hidden="true">→</span></a></p>\n      ` : ''}<p class="small muted">${esc(tt('card.updated', 'Prices updated {date}. For information only, not financial advice.', { date: data.generatedAt.slice(0, 10) }))}</p>
     </section>
   </div>
   <div class="ad-wrap" data-ad-host><span class="ad-label">${esc(rt('common.ad', 'Advertisement'))}</span><div class="ad-slot" data-ad="cardPage"></div></div>
@@ -419,20 +448,160 @@ ${lang.path ? `<script type="application/json" id="i18n">${JSON.stringify(Object
     ${prev ? `<a href="../${esc(prev.id)}/"><span class="dir-arrow" aria-hidden="true">←</span> #${prev.rank} <bdi>${esc(shown(prev))}</bdi></a>` : '<span></span>'}
     ${next ? `<a href="../${esc(next.id)}/">#${next.rank} <bdi>${esc(shown(next))}</bdi> <span class="dir-arrow" aria-hidden="true">→</span></a>` : '<span></span>'}
   </nav>
-</main>
-<footer class="site-footer">
-  <nav aria-label="${esc(rt('common.legal', 'Legal'))}"><a href="${up}about.html">${esc(rt('common.about', 'About'))}</a><a href="${up}privacy.html">${esc(rt('common.privacy', 'Privacy'))}</a><a href="${up}terms.html">${esc(rt('common.terms', 'Terms'))}</a><a href="#" data-consent-open>${esc(rt('common.cookies', 'Cookie settings'))}</a></nav>
-  <p class="small muted">${esc(tt('card.footer', 'PokyVault is an independent fan-made price guide, not affiliated with Nintendo, The Pokémon Company, Creatures or GAME FREAK. Card images and names © their respective owners. Data via TCGdex; prices from TCGplayer & Cardmarket.'))}</p>
-</footer>
-</body>
-</html>
-`;
+</main>`;
+  return pageShell({
+    lang, dict, up, home, pagePath, title, desc, ogTitle: T('og'), ld: [ld], main,
+    ogImage: c.images.large || (SITE_URL ? `${SITE_URL}og-image.png` : '')
+  });
 }
 
-async function writePages(data, japan = null) {
+/* ---------- set price guides (sets/<slug>/ and the sets/ hub) ---------- */
+const naturalCmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+const sortByNumber = (g) => {
+  const order = new Map(g.sets.map((s, i) => [s.id, i]));
+  return [...g.cards].sort((a, b) => (order.get(a.set) ?? 99) - (order.get(b.set) ?? 99) || naturalCmp(a.number, b.number));
+};
+const byValue = (g) => g.cards.filter((c) => c.value).sort((a, b) => b.value - a.value || naturalCmp(a.number, b.number));
+
+function guideFacts(g) {
+  const priced = byValue(g);
+  const sum = Math.round(priced.reduce((s, c) => s + c.value, 0));
+  const setOf = new Map(g.sets.map((s) => [s.id, s]));
+  const numberOf = (c) => (setOf.get(c.set)?.official ? `${c.number}/${setOf.get(c.set).official}` : c.number);
+  return { priced, sum, numberOf, release: g.sets[0].releaseDate };
+}
+
+function setGuidePage(g, guides, lang, dict, ranks, generatedAt) {
+  const { tt, rt, $usd, day } = pageText(lang, dict);
+  const up = lang.path ? '../../../' : '../../';
+  const home = '../../';
+  const pagePath = `sets/${g.slug}/`;
+  const { priced, sum, numberOf, release } = guideFacts(g);
+  const [top, second] = priced;
+  const vars = {
+    set: g.name, n: g.cards.length, priced: priced.length, date: day(release), sum: $usd(sum),
+    top: top.name, number: numberOf(top), price: $usd(top.value), second: second?.name ?? '', price2: $usd(second?.value)
+  };
+  const title = tt('set.title', '{set} Card Prices: Most Valuable & Chase Cards | PokyVault', vars);
+  const desc = tt('set.desc', 'Every {set} card ranked by price. Top chase card: {top} at {price}. Real sales prices for ungraded cards, updated daily.', vars);
+  const srcLabel = (c) => rt({ 'TCGplayer market': 'rt.src.market', 'Est. from Cardmarket sales': 'rt.src.estimate' }[c.source] || '', c.source || '');
+  const VAR = { '1st-edition-holofoil': 'rt.var.1stHolo', '1st-edition': 'rt.var.1st', 'unlimited-holofoil': 'rt.var.unlHolo', unlimited: 'rt.var.unl', holofoil: 'rt.var.holo', 'reverse-holofoil': 'rt.var.reverse', normal: 'rt.var.normal' };
+  const versionOf = (c) => rt(VAR[c.variant] || '', c.label || '');
+  // A card in the Top 100 links to its own page; any other card to its exact TCGplayer product.
+  const target = (c) => (ranks.has(c.id) ? { href: `${home}card/${c.id}/`, ext: '' }
+    : c.url ? { href: c.url, ext: ' target="_blank" rel="sponsored noopener noreferrer"' } : null);
+  const extMark = (c) => (target(c)?.ext ? ' <span aria-hidden="true">↗</span>' : '');
+  const linked = (c, inner, cls = '') => {
+    const t = target(c);
+    return t ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(t.href)}"${t.ext}>${inner}</a>` : inner;
+  };
+  const inTop = (c) => (ranks.has(c.id) ? `<span class="sg-badge">${esc(tt('set.inTop', '#{rank} in the Top 100', { rank: ranks.get(c.id) }))}</span>` : '');
+
+  const chase = priced.slice(0, CHASE_N).map((c, i) => {
+    const art = c.img
+      ? `<img src="${esc(c.img)}" alt="${esc(tt('card.alt', '{name} card from {set}', { name: c.name, set: g.sets.find((s) => s.id === c.set)?.name || g.name }))}" width="245" height="342"${i < 4 ? '' : ' loading="lazy"'} decoding="async">`
+      : `<div class="no-art"><span class="no-art-name">${esc(c.name)}</span><span class="no-art-note">${esc(rt('rt.noArt', 'Card art coming soon'))}</span></div>`;
+    const meta = [`<bdi>${esc(numberOf(c))}</bdi>`, esc(c.rarity)].filter((x) => x && x !== '<bdi></bdi>').join(' · ');
+    const inner = `${art}<span class="sg-rank">#${i + 1}</span><span class="sg-name"><bdi>${esc(c.name)}</bdi></span><span class="sg-meta">${meta}</span>${inTop(c)}<strong class="sg-price">${$usd(c.value)}${extMark(c)}</strong>`;
+    return `<li>${target(c) ? linked(c, inner, 'sg-tile') : `<div class="sg-tile">${inner}</div>`}</li>`;
+  }).join('\n');
+
+  const multi = g.sets.length > 1;
+  let lastSet = '';
+  const rows = sortByNumber(g).map((c) => {
+    const group = multi && c.set !== lastSet ? `<tr class="sg-group"><th colspan="4" scope="rowgroup">${esc(g.sets.find((s) => s.id === c.set)?.name || c.set)}</th></tr>` : '';
+    lastSet = c.set;
+    const price = c.value ? `<span title="${esc([srcLabel(c), versionOf(c)].filter(Boolean).join(' · '))}">${$usd(c.value)}</span>` : '—';
+    return `${group}<tr><td><bdi>${esc(numberOf(c))}</bdi></td><td>${linked(c, `<bdi>${esc(c.name)}</bdi>${extMark(c)}`)}</td><td>${esc(c.rarity)}</td><td>${price}</td></tr>`;
+  }).join('\n');
+
+  const faq = [
+    [tt('set.faq.top.q', 'What is the most valuable {set} card?', vars), tt('set.faq.top.a', '{top} ({number}) is the most valuable {set} card right now at {price}, followed by {second} at {price2}. Prices are for ungraded copies.', vars)],
+    [tt('set.faq.sum.q', 'How much is a full {set} set worth?', vars), tt('set.faq.sum.a', 'Buying the most valuable version of each of the {priced} priced cards would cost about {sum} at today\'s prices. Sealed products and graded cards are priced differently.', vars)],
+    [tt('set.faq.release.q', 'When was {set} released?', vars), tt('set.faq.release.a', '{set} was released on {date} and has {n} cards in total.', vars)]
+  ];
+  const others = guides.filter((x) => x.slug !== g.slug);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: tt('set.crumb', 'Set price guides'), item: SITE_URL ? `${SITE_URL}${lang.path}sets/` : undefined },
+      { '@type': 'ListItem', position: 2, name: g.name, item: SITE_URL ? `${SITE_URL}${lang.path}${pagePath}` : undefined }
+    ] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+  ];
+
+  const main = `<main class="card-page sg-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home}">${esc(rt('common.nav.top', 'Top 100'))}</a> <span aria-hidden="true">/</span> <a href="${home}sets/">${esc(tt('set.crumb', 'Set price guides'))}</a> <span aria-hidden="true">/</span> <span><bdi>${esc(g.name)}</bdi></span></nav>
+  <header class="sg-head">
+    <p class="eyebrow">${esc(tt('set.eyebrow', 'Set price guide'))}</p>
+    <h1>${esc(tt('set.h1', '{set} card prices', vars))}</h1>
+    <p class="lede">${esc(tt('set.lede', 'All {n} cards from {set} (released {date}), ranked by what they actually sell for, ungraded. The most valuable is {top} at {price}.', vars))}</p>
+  </header>
+  <dl class="facts sg-stats">
+    <div><dt>${esc(tt('set.stat.cards', 'Cards'))}</dt><dd>${g.cards.length}</dd></div>
+    <div><dt>${esc(tt('set.stat.top', 'Top card'))}</dt><dd>${$usd(top.value)}</dd></div>
+    <div><dt>${esc(tt('set.stat.sum', 'One of each card'))}</dt><dd>${$usd(sum)}</dd></div>
+    <div><dt>${esc(rt('rt.f.released', 'Released'))}</dt><dd>${esc(day(release))}</dd></div>
+  </dl>
+  <h2>${esc(tt('set.chase', 'Top chase cards'))}</h2>
+  <ol class="sg-chase">
+${chase}
+  </ol>
+  <p class="sg-cta">${esc(tt('set.scan', 'Pulled a card from {set}? Scan it with your phone to see what it\'s worth.', vars))} <a class="btn btn-primary btn-sm" href="${home}scan.html">${esc(tt('set.scanBtn', 'Open the scanner'))}</a></p>
+  <div class="ad-wrap" data-ad-host><span class="ad-label">${esc(rt('common.ad', 'Advertisement'))}</span><div class="ad-slot" data-ad="cardPage"></div></div>
+  <h2>${esc(tt('set.list', 'Full card list with prices'))}</h2>
+  <div class="table-wrap"><table class="price-table sg-table">
+    <thead><tr><th scope="col">${esc(rt('rt.f.number', 'Number'))}</th><th scope="col">${esc(tt('set.col.card', 'Card'))}</th><th scope="col">${esc(rt('rt.f.rarity', 'Rarity'))}</th><th scope="col">${esc(tt('set.col.price', 'Price'))}</th></tr></thead>
+    <tbody>
+${rows}
+    </tbody>
+  </table></div>
+  <p class="small muted">${esc(tt('set.method', 'Prices are for ungraded copies: the TCGplayer market price of each card\'s most valuable version, or an estimate from Cardmarket sales when TCGplayer has no recent sales. Updated {date}. For information only, not financial advice.', { date: generatedAt.slice(0, 10) }))}</p>
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">${esc(tt('home.faq', 'FAQ'))}</h2>
+${faq.map(([q, a]) => `    <details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+  </section>
+  ${others.length ? `<p class="guide-link">${esc(tt('set.more', 'More set price guides:'))} ${others.map((x) => `<a href="../${esc(x.slug)}/">${esc(x.name)}</a>`).join(' · ')}</p>` : ''}
+</main>`;
+  return pageShell({
+    lang, dict, up, home, pagePath, title, desc, ogTitle: title.replace(/ \| PokyVault$/, ''), ld, main,
+    ogImage: top.imgLarge || (SITE_URL ? `${SITE_URL}og-image.png` : '')
+  });
+}
+
+function setsHubPage(guides, lang, dict) {
+  const { tt, $usd, day } = pageText(lang, dict);
+  const up = lang.path ? '../../' : '../';
+  const home = '../';
+  const title = tt('set.hub.title', 'Pokémon Set Price Guides: New & Trending Sets | PokyVault');
+  const desc = tt('set.hub.desc', 'Card prices for the newest and most searched-for Pokémon TCG sets, every card ranked by real sales prices. Updated daily.');
+  const items = guides.map((g) => {
+    const { priced, release } = guideFacts(g);
+    const art = priced[0].img ? `<img src="${esc(priced[0].img)}" alt="" width="245" height="342" decoding="async">` : '';
+    const line = tt('set.hub.item', '{n} cards · released {date} · top card {top} ({price})', { n: g.cards.length, date: day(release), top: priced[0].name, price: $usd(priced[0].value) });
+    return `    <li><a href="${esc(g.slug)}/">${art}<span><strong>${esc(g.name)}</strong><span class="muted">${esc(line)}</span></span></a></li>`;
+  }).join('\n');
+  const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: guides.map((g, i) => ({
+    '@type': 'ListItem', position: i + 1, name: g.name, url: SITE_URL ? `${SITE_URL}${lang.path}sets/${g.slug}/` : undefined })) }];
+  const main = `<main class="card-page sg-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="${home}">${esc(tt('common.nav.top', 'Top 100'))}</a> <span aria-hidden="true">/</span> <span>${esc(tt('set.crumb', 'Set price guides'))}</span></nav>
+  <header class="sg-head">
+    <h1>${esc(tt('set.crumb', 'Set price guides'))}</h1>
+    <p class="lede">${esc(tt('set.hub.lede', 'Every card in the newest and most searched-for sets, ranked by real sales prices. Updated daily.'))}</p>
+  </header>
+  <ul class="sg-hub">
+${items}
+  </ul>
+  <p class="sg-cta">${esc(tt('set.hub.scan', 'Got a stack of cards? Scan them with your phone to see what they\'re worth.'))} <a class="btn btn-primary btn-sm" href="${home}scan.html">${esc(tt('set.scanBtn', 'Open the scanner'))}</a></p>
+</main>`;
+  return pageShell({ lang, dict, up, home, pagePath: 'sets/', title, desc, ogTitle: title.replace(/ \| PokyVault$/, ''), ld, main, ogImage: SITE_URL ? `${SITE_URL}og-image.png` : '' });
+}
+
+async function writePages(data, japan = null, setData = null) {
   const cards = data.cards;
   const jaCards = japan?.cards || [];
   const dicts = Object.fromEntries(await Promise.all(LANGS.map(async (l) => [l.code, l.path ? await loadDict(l.code) : {}])));
+  const guides = (setData?.guides || []).filter((g) => /^[a-z0-9-]{1,60}$/.test(g.slug) && g.sets?.length && byValue(g).length >= 2);
+  GUIDE_BY_SET = new Map(guides.flatMap((g) => g.sets.map((s) => [s.id, { slug: g.slug, name: g.name }])));
 
   // per-card pages, every language
   for (const lang of LANGS) {
@@ -453,6 +622,25 @@ async function writePages(data, japan = null) {
   }
   log(`wrote ${cards.length + jaCards.length} card pages (${jaCards.length} Japanese) × ${LANGS.length} languages`);
 
+  // set price guides + their hub, every language
+  const ranks = new Map(cards.map((c) => [c.id, c.rank]));
+  for (const lang of LANGS) {
+    const dir = path.join(PUBLIC, lang.path, 'sets');
+    await rm(dir, { recursive: true, force: true });
+    if (!guides.length) continue;
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'index.html'), setsHubPage(guides, lang, dicts[lang.code]));
+    for (const g of guides) {
+      await mkdir(path.join(dir, g.slug), { recursive: true });
+      await writeFile(path.join(dir, g.slug, 'index.html'), setGuidePage(g, guides, lang, dicts[lang.code], ranks, setData.generatedAt));
+    }
+  }
+  if (guides.length) {
+    log(`wrote ${guides.length} set price guides × ${LANGS.length} languages: ${guides.map((g) => g.slug).join(', ')}`);
+    const home = await readFile(path.join(PUBLIC, 'index.html'), 'utf8');
+    for (const g of guides) if (!home.includes(`href="sets/${g.slug}/"`)) console.log(`::warning::index.html has no link to the set guide sets/${g.slug}/ (add it to the "Set price guides" section)`);
+  }
+
   // translated copies of the main pages (from the English sources, before SEO tags are added to them)
   const sources = Object.fromEntries(await Promise.all(PAGES.map(async (p) => [p, await readFile(path.join(PUBLIC, p), 'utf8')])));
   for (const lang of LANGS.slice(1)) {
@@ -470,7 +658,8 @@ async function writePages(data, japan = null) {
   const lastmod = data.generatedAt.slice(0, 10);
   if (SITE_URL) {
     // every language version listed, each with its alternates (Google's hreflang-in-sitemap format)
-    const multi = [...PAGES.map((p) => (p === 'index.html' ? '' : p)), ...[...cards, ...jaCards].map((c) => `card/${c.id}/`)];
+    const multi = [...PAGES.map((p) => (p === 'index.html' ? '' : p)), ...(guides.length ? ['sets/', ...guides.map((g) => `sets/${g.slug}/`)] : []),
+      ...[...cards, ...jaCards].map((c) => `card/${c.id}/`)];
     const entry = (loc, alts) => `  <url><loc>${esc(loc)}</loc><lastmod>${lastmod}</lastmod>${alts}</url>`;
     const altLinks = (p) => LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${esc(SITE_URL + l.path + p)}"/>`).join('')
       + `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(SITE_URL + p)}"/>`;
@@ -524,6 +713,70 @@ async function refreshRecordsLive(data) {
   }
   await writeFile(path.join(DATA_DIR, 'records-live.json'), JSON.stringify({ generatedAt: new Date().toISOString(), cards }));
   log(`records-live: ${Object.keys(cards).length} catalogue cards for the auction records`);
+}
+
+/* ---------- set price guides (data/trend-sets.json -> data/sets.json) ----------
+ * Every card of each configured set, priced like the Top 100 (bestTcgPrice), ~150 requests per set.
+ * A guide that fails keeps its previous data; a set with fewer than 10 priced cards isn't published yet.
+ */
+async function buildGuide(slug, setIds) {
+  const { results: sets, failed } = await pool(setIds, fetchSet, `sets for ${slug}`);
+  if (failed.length || setIds.some((id) => !sets.get(id)?.cards?.length)) throw new Error('set not found');
+  const ids = [...new Set(setIds.flatMap((id) => sets.get(id).cards.map((c) => str(c?.id, 64)).filter((x) => ID_RE.test(x))))];
+  const { results, failed: cardsFailed } = await pool(ids, fetchCard, `${slug} cards`);
+  if (cardsFailed.length > ids.length * 0.03) throw new Error(`${cardsFailed.length}/${ids.length} cards failed`);
+
+  const full = new Map(); // id -> normalized card (priced only)
+  const cards = [];
+  for (const id of ids) {
+    const raw = results.get(id);
+    if (!raw) continue;
+    const setId = str(raw.set?.id, 40);
+    const c = normalizeCard(raw, sets.get(setId));
+    if (c) full.set(id, c);
+    const rarity = str(raw.rarity, 60) === 'None' ? '' : str(raw.rarity, 60); // TCGdex writes "None" for unmarked reprints
+    cards.push(c ? {
+      id, name: c.name, number: c.number, set: setId, rarity,
+      value: c.price.value, source: c.price.source, variant: c.price.variant, label: c.price.label, url: c.tcgplayer.url
+    } : { id, name: str(raw.name, 80), number: str(raw.localId, 16), set: setId, rarity, value: null });
+  }
+  const priced = cards.filter((c) => c.value).sort((a, b) => b.value - a.value);
+  if (priced.length < 10) throw new Error(`only ${priced.length} priced cards`);
+  // art for the chase cards only (the full list has none): TCGdex, else TCGplayer's photo of the same product
+  const chase = priced.slice(0, CHASE_N).map((c) => full.get(c.id));
+  await verifyImages(chase);
+  for (const fc of chase) Object.assign(cards.find((c) => c.id === fc.id), { img: fc.images.small, imgLarge: fc.images.large });
+
+  const meta = setIds.map((id) => {
+    const s = sets.get(id);
+    return {
+      id, name: str(s.name, 80), releaseDate: isoDate(s.releaseDate),
+      official: Number.isInteger(s.cardCount?.official) ? s.cardCount.official : null
+    };
+  });
+  log(`set guide ${slug}: ${cards.length} cards, ${priced.length} priced, #1 ${priced[0].name} ${usd(priced[0].value)}`);
+  return { slug, name: meta[0].name, sets: meta, updatedAt: new Date().toISOString(), cards };
+}
+
+async function refreshSets(previous) {
+  const cfg = await readJson(TREND_FILE, { guides: [] });
+  const guides = [];
+  for (const g of cfg.guides || []) {
+    const slug = str(g?.slug, 60);
+    const setIds = (Array.isArray(g?.sets) ? g.sets : []).map((s) => str(s, 40)).filter((id) => ID_RE.test(id));
+    if (!/^[a-z0-9-]{1,60}$/.test(slug) || !setIds.length) { log(`trend-sets.json: skipping invalid entry ${JSON.stringify(g)}`); continue; }
+    try {
+      guides.push(await buildGuide(slug, setIds));
+    } catch (err) {
+      const old = previous?.guides?.find((x) => x.slug === slug);
+      log(`set guide ${slug} failed (${err.message}); ${old ? `keeping data from ${old.updatedAt}` : 'not published'}`);
+      if (old) guides.push(old);
+    }
+  }
+  if (!guides.length) return previous;
+  const data = { generatedAt: new Date().toISOString(), guides };
+  await writeFile(SETS_FILE, JSON.stringify(data));
+  return data;
 }
 
 /* ---------- modern Japanese list (public/data/cards-ja.json) ----------
@@ -737,7 +990,7 @@ async function refresh(previous) {
 async function main() {
   const previous = await readJson(CARDS_FILE, null);
   let data = previous;
-  if (!OFFLINE && !RECORDS_ONLY && !JAPAN_ONLY) {
+  if (!OFFLINE && !RECORDS_ONLY && !JAPAN_ONLY && !SETS_ONLY) {
     try {
       data = await refresh(previous);
     } catch (err) {
@@ -755,14 +1008,18 @@ async function main() {
   }
   if (!OFFLINE) {
     if (!EUR_USD_LOADED) await loadExchangeRate();
-    if (!JAPAN_ONLY) await refreshRecordsLive(data).catch((err) => log(`records-live failed: ${err.message}`));
+    if (!JAPAN_ONLY && !SETS_ONLY) await refreshRecordsLive(data).catch((err) => log(`records-live failed: ${err.message}`));
   }
-  // The Japanese list is independent: a failure keeps the last good file and never blocks the deploy.
+  // The Japanese list and the set guides are independent: a failure keeps the last good file and never blocks the deploy.
   let japan = await readJson(JA_CARDS_FILE, null);
-  if (!OFFLINE && !RECORDS_ONLY) {
+  if (!OFFLINE && !RECORDS_ONLY && !SETS_ONLY) {
     try { japan = await refreshJapan(); } catch (err) { log(`Japanese refresh failed (${err.message}); keeping ${japan?.generatedAt || 'no data'}`); }
   }
-  await writePages(data, japan?.cards?.length ? japan : null);
+  let sets = await readJson(SETS_FILE, null);
+  if (!OFFLINE && !RECORDS_ONLY && !JAPAN_ONLY) {
+    try { sets = await refreshSets(sets); } catch (err) { log(`set guides refresh failed (${err.message}); keeping ${sets?.generatedAt || 'no data'}`); }
+  }
+  await writePages(data, japan?.cards?.length ? japan : null, sets);
 }
 
 main().catch((err) => {

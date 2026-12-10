@@ -26,5 +26,9 @@ Static GitHub Pages site: Top 100 most valuable Pokémon cards. Follow the globa
   plus an entry in all seven dictionaries; `node scripts/i18n.mjs --check` must pass. Hebrew is RTL: logical CSS only.
 - Records: `tcgdexId`/`rawVariant`/`standIn`/`group` link a sale to the catalogue (`--records` refreshes
   `records-live.json`). A stand-in image must have identical artwork and is always labelled.
+- Set price guides: `data/trend-sets.json` (which sets) → `--sets` refreshes `data/sets.json` → `public/sets/<slug>/`
+  + hub `public/sets/` (gitignored), all generated through `pageShell()` in `build.mjs`. Strings are `set.*` keys.
+  Keep `index.html`'s "Set price guides" links in step with the config. Only sets TCGdex prices get a guide.
+- IndexNow: key file `public/<32 hex>.txt` (public by design), `scripts/indexnow.mjs`, `indexnow` job after deploy.
 - Use `fill(node, ...)` from `lib.js`, not `replaceChildren`, when a child may be null (it renders as "null").
 - Preview: `node scripts/serve.mjs 8080`.

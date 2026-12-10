@@ -21,7 +21,7 @@ const PUBLIC = path.join(ROOT, 'public');
 export const I18N_DIR = path.join(PUBLIC, 'assets', 'i18n');
 export const PAGES = ['index.html', 'records.html', 'scan.html', 'japan.html'];
 // Links that stay inside the language folder; everything else relative goes up to the site root.
-const LOCAL_LINK = /^(\.\/|index\.html|records\.html|scan\.html|japan\.html)([#?].*)?$/;
+const LOCAL_LINK = /^(\.\/|index\.html|records\.html|scan\.html|japan\.html|sets\/(?:[a-z0-9-]+\/)?)([#?].*)?$/;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -132,8 +132,8 @@ async function usedKeys() {
     for (const m of js.matchAll(/['"](rt\.[A-Za-z0-9.]+)['"]/g)) keys.add(m[1]);
   }
   const build = await readFile(path.join(ROOT, 'scripts', 'build.mjs'), 'utf8');
-  // card pages are built in Node: any quoted key there counts (prefix filters such as 'rt.consent.' end with a dot)
-  for (const m of build.matchAll(/['"]((?:card|rt|common)\.[A-Za-z0-9.]*[A-Za-z0-9])['"]/g)) keys.add(m[1]);
+  // card and set-guide pages are built in Node: any quoted key there counts (prefix filters such as 'rt.consent.' end with a dot)
+  for (const m of build.matchAll(/['"]((?:card|rt|common|set)\.[A-Za-z0-9.]*[A-Za-z0-9])['"]/g)) keys.add(m[1]);
   return keys;
 }
 

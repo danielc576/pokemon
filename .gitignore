@@ -1,5 +1,6 @@
 # generated at build time (deploy workflow regenerates them)
 public/card/
+public/sets/
 public/sitemap.xml
 public/robots.txt
 

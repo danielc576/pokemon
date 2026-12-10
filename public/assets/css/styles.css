@@ -435,6 +435,36 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--volt), var(
 .cp-price strong { font-size: 2.4rem; color: var(--volt); letter-spacing: -.03em; }
 .cp-price span { color: var(--muted); }
 .cp-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 700; }
+.guide-link { margin: 1rem 0 0; font-weight: 700; }
+
+/* generated set price guides (sets/<slug>/) and their hub (sets/) */
+.sg-head { max-width: 72ch; }
+.sg-head h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); max-width: none; margin: 0 0 .6rem; }
+.sg-page > h2 { font-size: 1.35rem; letter-spacing: -.01em; margin: 2.2rem 0 .8rem; }
+.sg-stats { margin-top: 1.2rem; }
+.sg-chase { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .8rem; }
+.sg-tile { display: flex; flex-direction: column; gap: .15rem; height: 100%; padding: .5rem .5rem .65rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+a.sg-tile { transition: transform .15s ease, border-color .15s ease; }
+a.sg-tile:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .3); color: var(--ink); }
+.sg-tile img, .sg-tile .no-art { position: relative; width: 100%; height: auto; aspect-ratio: 245 / 342; border-radius: 8px; margin-bottom: .35rem; }
+.sg-tile .no-art { padding: .5rem; }
+.sg-rank { color: var(--muted); font-size: .75rem; font-weight: 700; }
+.sg-name { font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.sg-meta { color: var(--muted); font-size: .75rem; }
+.sg-badge { align-self: flex-start; margin-top: .2rem; font-size: .68rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; background: rgba(255, 212, 59, .15); color: var(--volt); }
+.sg-price { color: var(--volt); font-size: 1.15rem; margin-top: auto; padding-top: .25rem; font-variant-numeric: tabular-nums; }
+.sg-table th:nth-child(2), .sg-table th:nth-child(3), .sg-table td:nth-child(2), .sg-table td:nth-child(3), .sg-table td:first-child { text-align: start; }
+.sg-table td:first-child { color: var(--muted); white-space: nowrap; }
+.sg-table tr.sg-group th { text-align: start; color: var(--ink); font-size: .95rem; text-transform: none; letter-spacing: 0; padding-top: 1.2rem; }
+.sg-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 2rem 0 0; padding: 1rem 1.2rem; border-radius: 14px; background: rgba(77, 225, 255, .07); border: 1px solid rgba(77, 225, 255, .25); }
+.sg-page .faq { padding: 0; margin: 2.5rem 0 0; }
+.sg-hub { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.sg-hub a { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 1rem; height: 100%; padding: 1rem 1.1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.sg-hub a:hover { border-color: rgba(255, 255, 255, .3); color: var(--ink); }
+.sg-hub img { width: 72px; height: auto; aspect-ratio: 245 / 342; border-radius: 6px; }
+.sg-hub a > span { display: grid; gap: .35rem; }
+.sg-hub strong { font-size: 1.2rem; }
+.home-sets-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; }
 
 /* ---------- scanner ---------- */
 .hero-compact { padding-bottom: .25rem; }
