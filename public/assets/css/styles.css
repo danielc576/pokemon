@@ -109,6 +109,7 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--volt), var(
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 .cta-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .75rem; margin-top: .75rem; }
+.cta-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* homepage: 3 cards in one row (phones get the swipe strip below) */
 .cta { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius); text-decoration: none; color: var(--ink);
   background: linear-gradient(120deg, rgba(255, 212, 59, .12), rgba(77, 225, 255, .06)); border: 1px solid rgba(255, 212, 59, .28); transition: border-color .15s, transform .15s; }
 .cta:hover { color: var(--ink); border-color: var(--volt); transform: translateY(-1px); }
