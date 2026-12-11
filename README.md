@@ -111,7 +111,9 @@ fails keeps yesterday's data, and a set with fewer than 10 priced cards isn't pu
 
 **Choosing sets** (monthly, 15 min): Google Trends, US, past 90 days, "pokemon cards" and "pokemon card value" →
 Related queries → **Rising**. A set name that keeps showing up ("delta reign chase cards", "rgb mew") gets a guide if
-TCGdex has it (`https://api.tcgdex.net/v2/en/sets`). Then:
+TCGdex has it (`https://api.tcgdex.net/v2/en/sets`). Also compare set names head to head (up to 5 terms in one Explore
+query): a set we lack can out-search one we have (11 Dec 2026, 30 days: Delta Reign 59, Ascended Heroes 18, Chaos Rising
+12, Pitch Black 5, Perfect Order 4). Then:
 
 1. Add `{ "slug": "set-name", "sets": ["<tcgdex id>"] }` to `data/trend-sets.json` (several ids = one guide, e.g. a
    main set and its Classic Collection). Drop sets nobody searches anymore.
@@ -120,7 +122,11 @@ TCGdex has it (`https://api.tcgdex.net/v2/en/sets`). Then:
    `index.html`.
 
 Not every trend can have a guide: in Dec 2026 "McDonald's 2026 cards" was rising fast, but TCGdex has no data for that
-promo set yet, so there's no page (we only publish real prices).
+promo set yet, so there's no page (we only publish real prices). The older McDonald's collections are in TCGdex but
+don't make a guide either: 2021–2024 have no prices at all, and 2011–2019 have only thin TCGplayer holo prices that
+disagree with Cardmarket by up to 30× (a $199.99 Scraggy that sells for €7), so the page would answer "are McDonald's
+cards worth anything?" wrongly. Unreleased sets (Flowing Fists, Feb 2027) and display-only items (China's gold Pikachu
+cards) have no prices yet either.
 
 ## Languages (i18n)
 

@@ -3,6 +3,9 @@
   "guides": [
     { "slug": "30th-celebration", "sets": ["30th", "30th-c"] },
     { "slug": "delta-reign", "sets": ["me06"] },
+    { "slug": "ascended-heroes", "sets": ["me02.5"] },
+    { "slug": "chaos-rising", "sets": ["me04"] },
+    { "slug": "pitch-black", "sets": ["me05"] },
     { "slug": "perfect-order", "sets": ["me03"] }
   ]
 }
